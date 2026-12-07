@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://imset.co.in/sitemap.xml
