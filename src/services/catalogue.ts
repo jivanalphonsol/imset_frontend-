@@ -68,18 +68,22 @@ export async function deleteCatalogue(id: number): Promise<string> {
   return data.message || 'Deleted.';
 }
 
-// PDFs uploaded through SaveCatalogue are stored in the API's wwwroot/ProductCatalogues and served by the API
-// as <host>/ProductCatalogues/<file>. Local: the API itself (VITE_API_BASE_URL); live: https://imset.co.in
-// (override with VITE_CATALOGUE_FILE_URL).
+// Catalogue PDFs are served as <host>/<stored path> (e.g. <host>/Product_Doc/<file>). Host, first match wins:
+//   1. VITE_CATALOGUE_FILE_URL, if set
+//   2. UAT API (http://103.118.17.144:8202) or local dev: the API itself serves /Product_Doc/<file>
+//   3. Live: https://imset.co.in
+const UAT_API = 'http://103.118.17.144:8202';
 const fileBase = (
   (import.meta.env.VITE_CATALOGUE_FILE_URL as string | undefined) ??
-  (import.meta.env.DEV ? base : 'https://imset.co.in')
+  (base === UAT_API ? 'http://103.118.17.144:8201' : import.meta.env.DEV ? base : 'https://imset.co.in')
 ).replace(/\/+$/, '');
 
 export const downloadUrl = (file: string) => {
   const clean = file.replace(/\\/g, '/').replace(/^~?\/+/, '');
   const path = clean.includes('/') ? clean : `ProductCatalogues/${clean}`;
-  return `${fileBase}/${path.split('/').map(encodeURIComponent).join('/')}`;
+  // On UAT, new uploads (Product_Doc/…) are served by the :8201 site; older ones (ProductCatalogues/…) by the API.
+  const host = base === UAT_API && !path.startsWith('Product_Doc/') ? UAT_API : fileBase;
+  return `${host}/${path.split('/').map(encodeURIComponent).join('/')}`;
 };
 
 /** Public list (no login needed) for the website's Product Catalogue page. */

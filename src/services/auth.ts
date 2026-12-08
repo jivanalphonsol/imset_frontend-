@@ -1,5 +1,6 @@
 // Client for the IMSET API: api/Auth/Login. The JWT is kept in sessionStorage for the tab.
 const base = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? 'http://localhost:5080').replace(/\/+$/, '');
+console.log('IMSET API BASE URL:', base);
 
 export interface LoginResult {
   ok: boolean;
